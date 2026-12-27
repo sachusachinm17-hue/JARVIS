@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+  body{background:#0b1020;color:#dff6ff;font-family:sans-serif;text-align:center;padding:24px}
+  button{width:160px;height:160px;border-radius:50%;border:4px solid #4fd8ff;background:#132044;color:#dff6ff;font-size:22px;margin:32px 0}
+  p{font-size:18px}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<button id="talk">Tap to talk</button>
+<p id="you"></p>
+<p id="reply"></p>
+<script>
+const $ = id => document.getElementById(id);
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function say(text, then) {
+  $('reply').textContent = text;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-IN';
+  if (then) u.onend = then;
+  speechSynthesis.speak(u);
+}
+
+function go(text, url) {
+  say(text, () => { location.href = url; });
+}
+
+function handle(command) {
+  const c = command.toLowerCase();
+  if (/\b(hello|hi|hey)\b/.test(c)) say('Hello. How can I help?');
+  else if (/\btime\b/.test(c)) say('It is ' + new Date().toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'}));
+  else if (/\bdate\b/.test(c)) say('Today is ' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}));
+  else if (c.includes('open youtube')) go('Opening YouTube', 'https://www.youtube.com');
+  else if (c.startsWith('search ')) go('Searching', 'https://www.google.com/search?q=' + encodeURIComponent(c.slice(7)));
+  else say('I do not know that command yet.');
+}
+
+if (!Recognition) {
+  $('reply').textContent = 'Voice input is not supported here. Open this page in Chrome.';
+  $('talk').disabled = true;
+} else {
+  const rec = new Recognition();
+  rec.lang = 'en-IN';
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript;
+    $('you').textContent = 'You: ' + text;
+    handle(text);
+  };
+  rec.onerror = e => { $('reply').textContent = 'Mic error: ' + e.error; };
+  rec.onend = () => { $('talk').textContent = 'Tap to talk'; };
+  $('talk').onclick = () => {
+    speechSynthesis.cancel();
+    try { rec.start(); $('talk').textContent = 'Listening...'; } catch (err) {}
+  };
+}
+</script>
+</body>
+</html>
