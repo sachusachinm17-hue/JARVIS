@@ -23,7 +23,7 @@ function say(text, then) {
   $('reply').textContent = text;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-IN';
+  
   if (then) u.onend = then;
   speechSynthesis.speak(u);
 }
@@ -31,7 +31,7 @@ function say(text, then) {
 function go(text, url) {
   say(text, () => { location.href = url; });
 }
-
+  u.lang = 'en-GB'; u.pitch = 0.8; u.rate = 1;
 function handle(command) {
   const c = command.toLowerCase();
   if (/\b(hello|hi|hey)\b/.test(c)) say('Hello. How can I help?');
