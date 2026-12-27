@@ -39,6 +39,9 @@ function handle(command) {
   else if (/\bdate\b/.test(c)) say('Today is ' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}));
   else if (c.includes('open youtube')) go('Opening YouTube', 'https://www.youtube.com');
   else if (c.startsWith('search ')) go('Searching', 'https://www.google.com/search?q=' + encodeURIComponent(c.slice(7)));
+      else if (c.includes('your name')) say('I am Jarvis, your assistant.');
+  else if (c.includes('how are you')) say('All systems are working, thank you.');
+  else if (c.includes('who made you')) say('You built me, boss.');
   else say('I do not know that command yet.');
 }
 
