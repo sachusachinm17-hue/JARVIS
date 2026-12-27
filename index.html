@@ -12,9 +12,15 @@
 </head>
 <body>
 <h1>J.A.R.V.I.S.</h1>
+<p>Version 2</p>
 <button id="talk">Tap to talk</button>
 <p id="you"></p>
 <p id="reply"></p>
+<script>
+window.onerror = (msg, src, line) => {
+  document.getElementById('reply').textContent = 'Code error on line ' + line + ': ' + msg;
+};
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -23,7 +29,9 @@ function say(text, then) {
   $('reply').textContent = text;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  
+  u.lang = 'en-GB';
+  u.pitch = 0.6;
+  u.rate = 0.95;
   if (then) u.onend = then;
   speechSynthesis.speak(u);
 }
@@ -31,17 +39,17 @@ function say(text, then) {
 function go(text, url) {
   say(text, () => { location.href = url; });
 }
-    u.lang = 'en-GB'; u.pitch = 0.4; u.rate = 0.95;'en-GB'; u.pitch = 0.8; u.rate = 1;
+
 function handle(command) {
   const c = command.toLowerCase();
-  if (/\b(hello|hi|hey)\b/.test(c)) say('Hello. How can I help?');
+  if (c.includes('your name')) say('I am Jarvis, your assistant.');
+  else if (c.includes('how are you')) say('All systems are working, thank you.');
+  else if (c.includes('who made you')) say('You built me, boss.');
+  else if (/\b(hello|hi|hey)\b/.test(c)) say('Hello. How can I help?');
   else if (/\btime\b/.test(c)) say('It is ' + new Date().toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'}));
   else if (/\bdate\b/.test(c)) say('Today is ' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}));
   else if (c.includes('open youtube')) go('Opening YouTube', 'https://www.youtube.com');
   else if (c.startsWith('search ')) go('Searching', 'https://www.google.com/search?q=' + encodeURIComponent(c.slice(7)));
-      else if (c.includes('your name')) say('I am Jarvis, your assistant.');
-  else if (c.includes('how are you')) say('All systems are working, thank you.');
-  else if (c.includes('who made you')) say('You built me, boss.');
   else say('I do not know that command yet.');
 }
 
@@ -60,7 +68,9 @@ if (!Recognition) {
   rec.onend = () => { $('talk').textContent = 'Tap to talk'; };
   $('talk').onclick = () => {
     speechSynthesis.cancel();
-    try { rec.start(); $('talk').textContent = 'Listening...'; } catch (err) {}
+    $('reply').textContent = '';
+    try { rec.start(); $('talk').textContent = 'Listening...'; }
+    catch (err) { $('reply').textContent = 'Mic problem: ' + err.message; }
   };
 }
 </script>
